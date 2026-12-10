@@ -1,0 +1,94 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o awraq_alward_app-v2.zip
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate Android files
+        run: flutter create . --platforms=android --org com.awraqalward
+
+      - name: Configure AndroidManifest
+        run: |
+          python3 - << 'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              txt = f.read()
+          perms = '''
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+          '''
+          if "POST_NOTIFICATIONS" not in txt:
+              txt = txt.replace("<application", perms + "\n    <application", 1)
+          admob = '''        <meta-data
+                  android:name="com.google.android.gms.ads.APPLICATION_ID"
+                  android:value="ca-app-pub-3940256099942544~3347511713"/>
+          '''
+          if "com.google.android.gms.ads.APPLICATION_ID" not in txt:
+              txt = txt.replace("</application>", admob + "    </application>", 1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          EOF
+
+      - name: Enable Core Library Desugaring
+        run: |
+          python3 - << 'EOF'
+          import os
+          kts = "android/app/build.gradle.kts"
+          groovy = "android/app/build.gradle"
+          if os.path.exists(kts):
+              with open(kts, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              if "isCoreLibraryDesugaringEnabled" not in txt:
+                  txt = txt.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+              if "desugar_jdk_libs" not in txt:
+                  txt += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n'
+              with open(kts, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          elif os.path.exists(groovy):
+              with open(groovy, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              if "coreLibraryDesugaringEnabled" not in txt:
+                  txt = txt.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
+              if "desugar_jdk_libs" not in txt:
+                  txt += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
+              with open(groovy, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          EOF
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: awraq-alward-v2-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
