@@ -40,7 +40,7 @@ jobs:
             sleep 25
             mkdir -p shots
             adb exec-out screencap -p > shots/s0.png
-            i=1; for p in ${{ github.event.inputs.taps }}; do adb shell input tap ${p%,*} ${p#*,}; sleep 4; adb exec-out screencap -p > shots/s$i.png; i=$((i+1)); done
+            i=1; for p in ${{ github.event.inputs.taps }}; do if [ "$p" = back ]; then adb shell input keyevent 4; else adb shell input tap ${p%,*} ${p#*,}; fi; sleep 4; adb exec-out screencap -p > shots/s$i.png; i=$((i+1)); done
             adb logcat -d > logcat.txt || true
             grep -E "FATAL|AndroidRuntime|Exception|Error|flutter" logcat.txt | head -150 || true
 
