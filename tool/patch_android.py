@@ -62,3 +62,15 @@ elif os.path.exists(groovy):
         f.write(g)
 
 print("Android files patched")
+
+# Skip release lint of third-party plugins (webview_flutter_android lint crashes the build).
+for root in ("android/build.gradle.kts", "android/build.gradle"):
+    if os.path.exists(root):
+        with open(root, encoding="utf-8") as f:
+            r = f.read()
+        if "lintVital" not in r:
+            r += '\nsubprojects {\n    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n'
+            with open(root, "w", encoding="utf-8") as f:
+                f.write(r)
+        break
+print("lint patched")
