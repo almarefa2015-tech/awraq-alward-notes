@@ -28,6 +28,10 @@ Future<void> _openNoteById(String noteId) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await MobileAds.instance.initialize();
+  // إعلانات مناسبة لكل العائلة فقط
+  await MobileAds.instance.updateRequestConfiguration(
+    RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+  );
   await NotificationService.init(onTap: _openNoteById);
   final launchNoteId = await NotificationService.getLaunchNoteId();
   runApp(AwraqAlwardApp(initialNoteId: launchNoteId));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/storage_service.dart';
+import '../services/app_extras.dart';
 import 'notes_screen.dart';
 import 'diaries_shelf_screen.dart';
 
@@ -56,6 +57,13 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     }
   }
 
+  Future<void> _afterReturn() async {
+    await _refreshStats();
+    if (mounted) {
+      await AppExtras.maybeAskForRating(context, _notesCount + _diariesCount);
+    }
+  }
+
   @override
   void dispose() {
     _bannerAd?.dispose();
@@ -69,7 +77,14 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 26),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IconButton(
+                tooltip: 'تواصل معنا',
+                icon: const Icon(Icons.mail_outline_rounded, color: Color(0xFF9C7B63)),
+                onPressed: AppExtras.contactSupport,
+              ),
+            ),
             const Text(
               'أوراق الورد',
               style: TextStyle(
@@ -114,7 +129,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                               builder: (_) => const NotesScreen(),
                             ),
                           );
-                          _refreshStats();
+                          _afterReturn();
                         },
                       ),
                     ),
@@ -139,7 +154,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                               builder: (_) => const DiariesShelfScreen(),
                             ),
                           );
-                          _refreshStats();
+                          _afterReturn();
                         },
                       ),
                     ),

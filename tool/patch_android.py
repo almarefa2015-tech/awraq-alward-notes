@@ -74,3 +74,47 @@ for root in ("android/build.gradle.kts", "android/build.gradle"):
                 f.write(r)
         break
 print("lint patched")
+
+# Release signing from env (GitHub secrets). Falls back to debug signing when secrets are missing.
+if os.path.exists(kts) and os.environ.get("KEYSTORE_PATH"):
+    with open(kts, encoding="utf-8") as f:
+        g = f.read()
+    if 'create("release")' not in g:
+        signing = '''    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEYSTORE_PATH"))
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {'''
+        g = g.replace("    buildTypes {", signing, 1)
+        g = g.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
+        with open(kts, "w", encoding="utf-8") as f:
+            f.write(g)
+        print("release signing enabled")
+
+# Let the app open the email app and Google Play (Android 11+ package visibility).
+with open(manifest, encoding="utf-8") as f:
+    m = f.read()
+if "android.intent.action.SENDTO" not in m:
+    q = """    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
+"""
+    m = m.replace("</manifest>", q + "</manifest>", 1)
+    with open(manifest, "w", encoding="utf-8") as f:
+        f.write(m)
