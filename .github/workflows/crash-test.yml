@@ -8,6 +8,9 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -49,3 +52,13 @@ jobs:
           path: |
             logcat.txt
             shots/
+
+      - name: Push screenshots to shots branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r shots logcat.txt /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q -b shots
+          git -c user.name=ci -c user.email=ci@local add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "shots ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
