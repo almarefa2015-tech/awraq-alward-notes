@@ -44,6 +44,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: python3 tool/patch_android.py
 
+      - name: Show app gradle file
+        run: cat android/app/build.gradle.kts || cat android/app/build.gradle
+
       - name: Get packages
         run: flutter pub get
 

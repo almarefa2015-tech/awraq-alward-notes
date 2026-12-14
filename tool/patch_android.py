@@ -118,3 +118,28 @@ if "android.intent.action.SENDTO" not in m:
     m = m.replace("</manifest>", q + "</manifest>", 1)
     with open(manifest, "w", encoding="utf-8") as f:
         f.write(m)
+
+# R8 keep rules: stops release shrinking from deleting WorkManager/Room (used by AdMob) and notification classes.
+rules = """-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class com.dexterous.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keepattributes Signature
+-keepattributes *Annotation*
+-dontwarn com.google.android.play.core.**
+"""
+with open("android/app/proguard-rules.pro", "a", encoding="utf-8") as f:
+    f.write(rules)
+if os.path.exists(kts):
+    with open(kts, encoding="utf-8") as f:
+        g = f.read()
+    if "proguard-rules.pro" not in g:
+        g = g.replace('signingConfig = signingConfigs.getByName("release")',
+                      'signingConfig = signingConfigs.getByName("release")\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', 1)
+        g = g.replace('signingConfig = signingConfigs.getByName("debug")',
+                      'signingConfig = signingConfigs.getByName("debug")\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', 1)
+        with open(kts, "w", encoding="utf-8") as f:
+            f.write(g)
+print("proguard rules added")
