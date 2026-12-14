@@ -17,7 +17,7 @@ class DiaryPage {
     required this.title,
     required this.content,
     required this.date,
-    this.paperId = 'corners_rose_1',
+    this.paperId = 'rose_pink',
     this.fontSize = 18.0,
     this.textColorValue = 0xFF3E2723,
     this.showLines = true,
@@ -41,7 +41,7 @@ class DiaryPage {
         title: map['title'] ?? '',
         content: map['content'] ?? '',
         date: map['date'] ?? '',
-        paperId: map['paperId'] ?? 'corners_rose_1',
+        paperId: map['paperId'] ?? 'rose_pink',
         fontSize: (map['fontSize'] ?? 18.0).toDouble(),
         textColorValue: map['textColorValue'] ?? 0xFF3E2723,
         showLines: map['showLines'] ?? true,
@@ -63,7 +63,7 @@ class DiaryBook {
     required this.id,
     required this.title,
     this.subtitle = 'مذكراتي الخاصة',
-    this.coverId = 'cover_vintage_rose',
+    this.coverId = 'cover_pinkbouquet',
     required this.createdAt,
     List<DiaryPage>? pages,
   }) : pages = pages ?? [];
@@ -81,7 +81,7 @@ class DiaryBook {
         id: map['id'] ?? '',
         title: map['title'] ?? 'مذكراتي',
         subtitle: map['subtitle'] ?? 'مذكراتي الخاصة',
-        coverId: map['coverId'] ?? 'cover_vintage_rose',
+        coverId: map['coverId'] ?? 'cover_pinkbouquet',
         createdAt: map['createdAt'] ?? '',
         pages: (map['pages'] as List<dynamic>? ?? [])
             .map((e) => DiaryPage.fromMap(e as Map<String, dynamic>))

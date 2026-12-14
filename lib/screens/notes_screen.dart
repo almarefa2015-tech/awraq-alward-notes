@@ -37,7 +37,7 @@ class _NotesScreenState extends State<NotesScreen> {
           content: '',
           date:
               '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
-          paperId: 'corners_rose_1',
+          paperId: 'rose_pink',
         );
 
     final NoteModel? result = await Navigator.push(
@@ -170,6 +170,10 @@ class _NotesScreenState extends State<NotesScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: paper.baseColor,
+                            image: DecorationImage(
+                              image: ResizeImage(AssetImage(paper.imageAsset), width: 400),
+                              fit: BoxFit.cover,
+                            ),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: paper.accentColor.withOpacity(0.45),
@@ -185,12 +189,7 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                           child: Stack(
                             children: [
-                              Positioned(
-                                top: 8,
-                                left: 8,
-                                child: Text(paper.cornerEmoji,
-                                    style: const TextStyle(fontSize: 20)),
-                              ),
+SizedBox.shrink(),
                               Padding(
                                 padding: const EdgeInsets.all(12),
                                 child: Column(

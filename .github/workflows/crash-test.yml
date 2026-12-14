@@ -2,6 +2,11 @@ name: Crash test on emulator
 
 on:
   workflow_dispatch:
+    inputs:
+      taps:
+        description: 'tap points "x,y x,y" with screenshot after each'
+        required: false
+        default: ''
 
 jobs:
   test:
@@ -30,6 +35,9 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.awraqalward.awraq_alward -c android.intent.category.LAUNCHER 1
             sleep 25
+            mkdir -p shots
+            adb exec-out screencap -p > shots/s0.png
+            i=1; for p in ${{ github.event.inputs.taps }}; do adb shell input tap ${p%,*} ${p#*,}; sleep 4; adb exec-out screencap -p > shots/s$i.png; i=$((i+1)); done
             adb logcat -d > logcat.txt || true
             grep -E "FATAL|AndroidRuntime|Exception|Error|flutter" logcat.txt | head -150 || true
 
@@ -38,4 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logcat
-          path: logcat.txt
+          path: |
+            logcat.txt
+            shots/

@@ -144,15 +144,15 @@ class _EditorScreenState extends State<EditorScreen> {
                   unselectedLabelColor: Colors.grey,
                   indicatorColor: Color(0xFFC59B27),
                   tabs: [
-                    Tab(text: 'ورود في الأركان الأربعة'),
-                    Tab(text: 'أرضية ورود خفيفة كاملة'),
+                    Tab(text: 'ورود'),
+                    Tab(text: 'حيوانات أنمي'),
                   ],
                 ),
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _buildPaperGrid(PaperStyleType.corners),
-                      _buildPaperGrid(PaperStyleType.fullLight),
+                      _buildPaperGrid(PaperStyleType.roses),
+                      _buildPaperGrid(PaperStyleType.animals),
                     ],
                   ),
                 ),
@@ -166,52 +166,27 @@ class _EditorScreenState extends State<EditorScreen> {
 
   Widget _buildPaperGrid(PaperStyleType type) {
     final items = PapersCatalog.papers.where((p) => p.type == type).toList();
+    if (items.isEmpty) {
+      return const Center(child: Text('قريبًا ✨', style: TextStyle(fontSize: 16)));
+    }
     return GridView.builder(
       padding: const EdgeInsets.all(14),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.56,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final paper = items[index];
-        final isSelected = paper.id == _paperId;
-        return GestureDetector(
+        return PaperThumb(
+          paper: paper,
+          selected: paper.id == _paperId,
           onTap: () {
             setState(() => _paperId = paper.id);
             Navigator.pop(context);
           },
-          child: Container(
-            decoration: BoxDecoration(
-              color: paper.baseColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isSelected
-                    ? const Color(0xFFC59B27)
-                    : paper.accentColor.withOpacity(0.4),
-                width: isSelected ? 2.5 : 1.2,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(paper.cornerEmoji, style: const TextStyle(fontSize: 28)),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    paper.name,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-          ),
         );
       },
     );
@@ -435,7 +410,7 @@ class _EditorScreenState extends State<EditorScreen> {
                 child: Stack(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 46, 22, 46),
+                      padding: const EdgeInsets.fromLTRB(26, 40, 26, 56),
                       child: Column(
                         children: [
                           TextField(
@@ -453,19 +428,13 @@ class _EditorScreenState extends State<EditorScreen> {
                           ),
                           Divider(color: paper.accentColor.withOpacity(0.35)),
                           Expanded(
-                            child: TextField(
+                            child: LinedTextField(
                               controller: _contentController,
-                              maxLines: null,
-                              expands: true,
-                              style: TextStyle(
-                                fontSize: _fontSize,
-                                height: 1.8,
-                                color: Color(_textColorValue),
-                              ),
-                              decoration: const InputDecoration(
-                                hintText: 'اكتب ملاحظتك هنا...',
-                                border: InputBorder.none,
-                              ),
+                              fontSize: _fontSize,
+                              textColor: Color(_textColorValue),
+                              lineColor: paper.accentColor.withOpacity(0.35),
+                              showLines: _showLines,
+                              hintText: 'اكتب ملاحظتك هنا...',
                             ),
                           ),
                         ],

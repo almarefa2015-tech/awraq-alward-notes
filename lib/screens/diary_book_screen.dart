@@ -55,7 +55,7 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
       title: 'صفحة $num',
       content: '',
       date: today,
-      paperId: 'corners_rose_1',
+      paperId: 'rose_pink',
     );
   }
 
@@ -111,15 +111,15 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
                   labelColor: Color(0xFF9C7614),
                   indicatorColor: Color(0xFFC59B27),
                   tabs: [
-                    Tab(text: 'ورود في الأركان'),
-                    Tab(text: 'أرضية ورود خفيفة'),
+                    Tab(text: 'ورود'),
+                    Tab(text: 'حيوانات أنمي'),
                   ],
                 ),
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _paperGrid(page, PaperStyleType.corners),
-                      _paperGrid(page, PaperStyleType.fullLight),
+                      _paperGrid(page, PaperStyleType.roses),
+                      _paperGrid(page, PaperStyleType.animals),
                     ],
                   ),
                 ),
@@ -133,46 +133,27 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
 
   Widget _paperGrid(DiaryPage page, PaperStyleType type) {
     final items = PapersCatalog.papers.where((p) => p.type == type).toList();
+    if (items.isEmpty) {
+      return const Center(child: Text('قريبًا ✨', style: TextStyle(fontSize: 16)));
+    }
     return GridView.builder(
       padding: const EdgeInsets.all(14),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
+        childAspectRatio: 0.56,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final paper = items[index];
-        return GestureDetector(
+        return PaperThumb(
+          paper: paper,
+          selected: page.paperId == paper.id,
           onTap: () {
             setState(() => page.paperId = paper.id);
             Navigator.pop(context);
           },
-          child: Container(
-            decoration: BoxDecoration(
-              color: paper.baseColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: page.paperId == paper.id
-                    ? const Color(0xFFC59B27)
-                    : paper.accentColor.withOpacity(0.4),
-                width: page.paperId == paper.id ? 2.5 : 1,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(paper.cornerEmoji, style: const TextStyle(fontSize: 26)),
-                const SizedBox(height: 4),
-                Text(
-                  paper.name,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: const TextStyle(fontSize: 10),
-                ),
-              ],
-            ),
-          ),
         );
       },
     );
@@ -408,89 +389,26 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
   }
 
   Widget _buildCoverPage(BookCoverTheme cover) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: cover.gradientColors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return CoverArt(
+      cover: cover,
+      title: _book.title,
+      subtitle: _book.subtitle,
+      titleSize: 28,
+      radius: 24,
+      bottom: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.45),
+          borderRadius: BorderRadius.circular(20),
         ),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          bottomLeft: Radius.circular(24),
-          topRight: Radius.circular(8),
-          bottomRight: Radius.circular(8),
+        child: const Text(
+          '👈 اسحب بصباعك لقلب الصفحة',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.28),
-            blurRadius: 18,
-            offset: const Offset(6, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 22,
-            child: Container(
-              color: Colors.black.withOpacity(0.2),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.fromLTRB(22, 24, 38, 24),
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              border: Border.all(color: cover.borderColor, width: 2.2),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(cover.emblemEmoji, style: const TextStyle(fontSize: 72)),
-                const SizedBox(height: 24),
-                Text(
-                  _book.title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: cover.textColor,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _book.subtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: cover.textColor.withOpacity(0.85),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.22),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '👈 اسحب بصباعك لقلب الصفحة',
-                    style: TextStyle(
-                      color: cover.textColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -503,7 +421,7 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 46, 22, 46),
+            padding: const EdgeInsets.fromLTRB(26, 40, 26, 56),
             child: Column(
               children: [
                 TextField(
@@ -525,19 +443,13 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
                 ),
                 Divider(color: paper.accentColor.withOpacity(0.35)),
                 Expanded(
-                  child: TextField(
-                    controller: _contentCtrls[page.id],
-                    maxLines: null,
-                    expands: true,
-                    style: TextStyle(
-                      fontSize: page.fontSize,
-                      height: 1.8,
-                      color: Color(page.textColorValue),
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: 'اكتب ذكرياتك في هذه الصفحة...',
-                      border: InputBorder.none,
-                    ),
+                  child: LinedTextField(
+                    controller: _contentCtrls[page.id]!,
+                    fontSize: page.fontSize,
+                    textColor: Color(page.textColorValue),
+                    lineColor: paper.accentColor.withOpacity(0.35),
+                    showLines: page.showLines,
+                    hintText: 'اكتب ذكرياتك في هذه الصفحة...',
                   ),
                 ),
               ],

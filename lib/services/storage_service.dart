@@ -16,7 +16,7 @@ class StorageService {
         title: 'مهامي اليومية 🌿',
         content: 'مثال: الساعة 5 هاخد الدوا\n• اضغط على زرار المنبه فوق لضبط وقت التذكير\n• اضغط على الدبوس لتثبيت الملاحظة في أعلى شاشة الموبايل',
         date: '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
-        paperId: 'corners_rose_1',
+        paperId: 'rose_pink',
       );
       await saveNotes([welcome]);
       return [welcome];
@@ -47,7 +47,7 @@ class StorageService {
         id: const Uuid().v4(),
         title: 'مذكراتي الوردية',
         subtitle: 'لحظات جميلة لا تُنسى',
-        coverId: 'cover_vintage_rose',
+        coverId: 'cover_pinkbouquet',
         createdAt: today,
         pages: [
           DiaryPage(
@@ -55,7 +55,7 @@ class StorageService {
             title: 'الصفحة الأولى • بداية جديدة',
             content: 'اسحب الشاشة بصباعك لليمين أو اليسار لتقليب صفحات الكتاب وكأنك تمسك دفتراً حقيقياً...\n\nيمكنك إضافة صفحات جديدة وتغيير شكل الورق في أي وقت.',
             date: today,
-            paperId: 'corners_rose_1',
+            paperId: 'rose_pink',
           ),
           DiaryPage(
             id: const Uuid().v4(),

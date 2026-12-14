@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/paper_background.dart';
 import 'package:uuid/uuid.dart';
 import '../models/diary_model.dart';
 import '../data/covers_catalog.dart';
@@ -108,39 +109,20 @@ class _DiariesShelfScreenState extends State<DiariesShelfScreen> {
                           onTap: () =>
                               setModalState(() => selectedCoverId = cover.id),
                           child: Container(
-                            width: 86,
-                            padding: const EdgeInsets.all(8),
+                            width: 70,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: cover.gradientColors,
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: isSelected
                                     ? const Color(0xFFC59B27)
-                                    : cover.borderColor,
-                                width: isSelected ? 3 : 1.5,
+                                    : Colors.black12,
+                                width: isSelected ? 3 : 1,
                               ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(cover.emblemEmoji,
-                                    style: const TextStyle(fontSize: 28)),
-                                const SizedBox(height: 6),
-                                Text(
-                                  cover.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: cover.textColor,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.asset(cover.imageAsset,
+                                  fit: BoxFit.cover, cacheWidth: 200),
                             ),
                           ),
                         );
@@ -175,7 +157,7 @@ class _DiariesShelfScreenState extends State<DiariesShelfScreen> {
                               title: 'الصفحة الأولى',
                               content: '',
                               date: today,
-                              paperId: 'corners_rose_1',
+                              paperId: 'rose_pink',
                             ),
                           ],
                         );
@@ -257,88 +239,22 @@ class _DiariesShelfScreenState extends State<DiariesShelfScreen> {
                 ),
               );
             },
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: cover.gradientColors,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            child: CoverArt(
+              cover: cover,
+              title: book.title,
+              titleSize: 15,
+              cacheWidth: 400,
+              bottom: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(18),
-                  bottomLeft: Radius.circular(18),
-                  topRight: Radius.circular(6),
-                  bottomRight: Radius.circular(6),
+                child: Text(
+                  '${book.pages.length} صفحة',
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.22),
-                    blurRadius: 12,
-                    offset: const Offset(4, 6),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  // كعب الكتاب من اليمين
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 14,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.18),
-                        borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(6),
-                          bottomRight: Radius.circular(6),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // الإطار المزخرف للغلاف
-                  Container(
-                    margin: const EdgeInsets.fromLTRB(12, 12, 22, 12),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: cover.borderColor, width: 1.5),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(cover.emblemEmoji,
-                            style: const TextStyle(fontSize: 38)),
-                        Text(
-                          book.title,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: cover.textColor,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${book.pages.length} صفحة',
-                            style: TextStyle(
-                              color: cover.textColor,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
             ),
           );
