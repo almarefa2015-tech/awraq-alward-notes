@@ -5,6 +5,7 @@ import '../services/app_extras.dart';
 import 'notes_screen.dart';
 import 'diaries_shelf_screen.dart';
 import 'tasks_screen.dart';
+import 'onboarding_screen.dart';
 
 class ModeSelectionScreen extends StatefulWidget {
   const ModeSelectionScreen({super.key});
@@ -29,6 +30,9 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     super.initState();
     _refreshStats();
     _loadSingleBannerAd();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) OnboardingScreen.showIfFirstTime(context);
+    });
   }
 
   void _loadSingleBannerAd() {
@@ -88,13 +92,22 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         child: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IconButton(
-                tooltip: 'تواصل معنا',
-                icon: const Icon(Icons.mail_outline_rounded, color: Color(0xFF9C7B63)),
-                onPressed: AppExtras.contactSupport,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  tooltip: 'طريقة الاستخدام',
+                  icon: const Icon(Icons.help_outline_rounded,
+                      color: Color(0xFF9C7B63)),
+                  onPressed: () => OnboardingScreen.open(context),
+                ),
+                IconButton(
+                  tooltip: 'تواصل معنا',
+                  icon: const Icon(Icons.mail_outline_rounded,
+                      color: Color(0xFF9C7B63)),
+                  onPressed: AppExtras.contactSupport,
+                ),
+              ],
             ),
             ShaderMask(
               shaderCallback: (r) => const LinearGradient(
