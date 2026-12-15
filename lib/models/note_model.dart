@@ -36,6 +36,39 @@ class StickerItem {
       );
 }
 
+/// تسجيل صوتي محفوظ جوه الملاحظة أو صفحة المذكرات.
+class VoiceClip {
+  final String id;
+  final String path;
+  final int durationMs;
+  final String createdAt;
+
+  VoiceClip({
+    required this.id,
+    required this.path,
+    required this.durationMs,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'path': path,
+        'durationMs': durationMs,
+        'createdAt': createdAt,
+      };
+
+  factory VoiceClip.fromMap(Map<String, dynamic> m) => VoiceClip(
+        id: m['id'] ?? '',
+        path: m['path'] ?? '',
+        durationMs: m['durationMs'] ?? 0,
+        createdAt: m['createdAt'] ?? '',
+      );
+
+  static List<VoiceClip> listFrom(dynamic v) => (v as List<dynamic>? ?? [])
+      .map((e) => VoiceClip.fromMap(e as Map<String, dynamic>))
+      .toList();
+}
+
 class NoteModel {
   final String id;
   String title;
@@ -49,6 +82,7 @@ class NoteModel {
   DateTime? reminderTime;
   bool isPinnedTop;
   List<StickerItem> stickers;
+  List<VoiceClip> voiceClips;
 
   NoteModel({
     required this.id,
@@ -63,7 +97,9 @@ class NoteModel {
     this.reminderTime,
     this.isPinnedTop = false,
     List<StickerItem>? stickers,
-  }) : stickers = stickers ?? [];
+    List<VoiceClip>? voiceClips,
+  })  : stickers = stickers ?? [],
+        voiceClips = voiceClips ?? [];
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -71,6 +107,7 @@ class NoteModel {
         'content': content,
         'date': date,
         'paperId': paperId,
+        'voiceClips': voiceClips.map((v) => v.toMap()).toList(),
         'fontFamily': fontFamily,
         'fontSize': fontSize,
         'textColorValue': textColorValue,
@@ -94,6 +131,7 @@ class NoteModel {
             ? DateTime.tryParse(map['reminderTime'])
             : null,
         isPinnedTop: map['isPinnedTop'] ?? false,
+        voiceClips: VoiceClip.listFrom(map['voiceClips']),
         stickers: (map['stickers'] as List<dynamic>? ?? [])
             .map((e) => StickerItem.fromMap(e as Map<String, dynamic>))
             .toList(),

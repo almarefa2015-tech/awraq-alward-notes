@@ -6,6 +6,7 @@ import '../data/papers_catalog.dart';
 import '../services/notification_service.dart';
 import '../widgets/paper_background.dart';
 import '../widgets/glossy_toolbar.dart';
+import '../widgets/voice_tools.dart';
 
 class EditorScreen extends StatefulWidget {
   final NoteModel note;
@@ -25,6 +26,7 @@ class _EditorScreenState extends State<EditorScreen> {
   late bool _isPinnedTop;
   DateTime? _reminderTime;
   late List<StickerItem> _stickers;
+  late List<VoiceClip> _voiceClips;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _EditorScreenState extends State<EditorScreen> {
     _isPinnedTop = widget.note.isPinnedTop;
     _reminderTime = widget.note.reminderTime;
     _stickers = List<StickerItem>.from(widget.note.stickers);
+    _voiceClips = List<VoiceClip>.from(widget.note.voiceClips);
   }
 
   Future<void> _pickReminderDateTime() async {
@@ -99,6 +102,7 @@ class _EditorScreenState extends State<EditorScreen> {
       reminderTime: _reminderTime,
       isPinnedTop: _isPinnedTop,
       stickers: _stickers,
+      voiceClips: _voiceClips,
     );
 
     // تفعيل أو إلغاء المنبّه
@@ -428,6 +432,12 @@ class _EditorScreenState extends State<EditorScreen> {
                             ),
                           ),
                           Divider(color: paper.accentColor.withOpacity(0.35)),
+                          VoiceClipsBar(
+                            clips: _voiceClips,
+                            accent: paper.accentColor,
+                            onDelete: (c) => setState(() =>
+                                _voiceClips.removeWhere((v) => v.id == c.id)),
+                          ),
                           Expanded(
                             child: LinedTextField(
                               controller: _contentController,
@@ -439,6 +449,18 @@ class _EditorScreenState extends State<EditorScreen> {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    Positioned(
+                      left: 12,
+                      bottom: 12,
+                      child: MicButton(
+                        onTap: () => showVoiceMenu(
+                          context,
+                          onClip: (c) => setState(() => _voiceClips.add(c)),
+                          onText: (s) => setState(
+                              () => appendDictation(_contentController, s)),
+                        ),
                       ),
                     ),
                     ..._stickers.map((sticker) {

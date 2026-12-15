@@ -11,6 +11,7 @@ class DiaryPage {
   int textColorValue;
   bool showLines;
   List<StickerItem> stickers;
+  List<VoiceClip> voiceClips;
 
   DiaryPage({
     required this.id,
@@ -22,9 +23,12 @@ class DiaryPage {
     this.textColorValue = 0xFF3E2723,
     this.showLines = true,
     List<StickerItem>? stickers,
-  }) : stickers = stickers ?? [];
+    List<VoiceClip>? voiceClips,
+  })  : stickers = stickers ?? [],
+        voiceClips = voiceClips ?? [];
 
   Map<String, dynamic> toMap() => {
+        'voiceClips': voiceClips.map((v) => v.toMap()).toList(),
         'id': id,
         'title': title,
         'content': content,
@@ -45,6 +49,7 @@ class DiaryPage {
         fontSize: (map['fontSize'] ?? 18.0).toDouble(),
         textColorValue: map['textColorValue'] ?? 0xFF3E2723,
         showLines: map['showLines'] ?? true,
+        voiceClips: VoiceClip.listFrom(map['voiceClips']),
         stickers: (map['stickers'] as List<dynamic>? ?? [])
             .map((e) => StickerItem.fromMap(e as Map<String, dynamic>))
             .toList(),

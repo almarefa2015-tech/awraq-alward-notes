@@ -6,6 +6,7 @@ import '../data/covers_catalog.dart';
 import '../data/papers_catalog.dart';
 import '../widgets/paper_background.dart';
 import '../widgets/glossy_toolbar.dart';
+import '../widgets/voice_tools.dart';
 
 class DiaryBookScreen extends StatefulWidget {
   final DiaryBook book;
@@ -414,6 +415,12 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
                   style: TextStyle(fontSize: 12, color: paper.accentColor),
                 ),
                 Divider(color: paper.accentColor.withOpacity(0.35)),
+                VoiceClipsBar(
+                  clips: page.voiceClips,
+                  accent: paper.accentColor,
+                  onDelete: (c) => setState(() =>
+                      page.voiceClips.removeWhere((v) => v.id == c.id)),
+                ),
                 Expanded(
                   child: LinedTextField(
                     controller: _contentCtrls[page.id]!,
@@ -425,6 +432,18 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          Positioned(
+            left: 12,
+            bottom: 12,
+            child: MicButton(
+              onTap: () => showVoiceMenu(
+                context,
+                onClip: (c) => setState(() => page.voiceClips.add(c)),
+                onText: (s) => setState(
+                    () => appendDictation(_contentCtrls[page.id]!, s)),
+              ),
             ),
           ),
           ...page.stickers.map((sticker) {

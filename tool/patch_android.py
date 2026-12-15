@@ -12,6 +12,8 @@ perms = """
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
 """
 if "POST_NOTIFICATIONS" not in txt:
     txt = txt.replace("<application", perms + "\n    <application", 1)
@@ -115,6 +117,9 @@ if "android.intent.action.SENDTO" not in m:
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="market" />
         </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 """
     m = m.replace("</manifest>", q + "</manifest>", 1)
@@ -166,3 +171,11 @@ with open(f"{res}/values/ic_launcher_background.xml", "w", encoding="utf-8") as 
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
             '    <color name="ic_launcher_background">#FDEFEE</color>\n</resources>\n')
 print("launcher icon set")
+
+# record / speech_to_text need minSdk 23+
+if os.path.exists(kts):
+    with open(kts, encoding="utf-8") as f:
+        g = f.read()
+    g = g.replace("minSdk = flutter.minSdkVersion", "minSdk = maxOf(23, flutter.minSdkVersion)")
+    with open(kts, "w", encoding="utf-8") as f:
+        f.write(g)
