@@ -20,7 +20,7 @@ if "POST_NOTIFICATIONS" not in txt:
 
 admob = """        <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-2190356904946294~1329271681"/>
 """
 if "com.google.android.gms.ads.APPLICATION_ID" not in txt:
     txt = txt.replace("</application>", admob + "    </application>", 1)

@@ -23,7 +23,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   bool _isBannerLoaded = false;
 
   // ⚠️ رقم إعلان الاختبار الرسمي من جوجل (استبدله برقم وحدتك الإعلانية قبل النشر)
-  final String _adUnitId = 'ca-app-pub-3940256099942544/6300978111';
+  final String _adUnitId = 'ca-app-pub-2190356904946294/6468762775';
 
   @override
   void initState() {
