@@ -70,41 +70,38 @@ class GlossyToolbar extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 6),
             color: const Color(0xFFEBCBD2),
           ),
-          // زرار الحفظ الدهبي
+          // زرار الحفظ الدهبي (والكلمة تحته زي باقي الأيقونات)
           GestureDetector(
             onTap: onSave,
-            child: SizedBox(
-              width: 74,
-              height: 74,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFC59B27).withOpacity(0.45),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Image.asset('assets/images/icons/save.png'),
-                  ),
-                  const Positioned(
-                    bottom: 9,
-                    child: Text(
-                      'حفظ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF4A3410),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFC59B27).withOpacity(0.45),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                  child: Image.asset('assets/images/icons/save.png'),
+                ),
+                const SizedBox(height: 3),
+                const Text(
+                  'حفظ',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF8C6410),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
