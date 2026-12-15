@@ -27,6 +27,151 @@ class _DiariesShelfScreenState extends State<DiariesShelfScreen> {
     if (mounted) setState(() => _diaries = loaded);
   }
 
+  Future<void> _bookOptions(DiaryBook book) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFFFFF8F8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Text(book.title,
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF5D4037))),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_rounded,
+                  color: Color(0xFFC59B27)),
+              title: const Text('تغيير الغلاف'),
+              onTap: () => Navigator.pop(ctx, 'cover'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_rounded, color: Color(0xFF9C7B63)),
+              title: const Text('تغيير الاسم'),
+              onTap: () => Navigator.pop(ctx, 'rename'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('حذف الدفتر',
+                  style: TextStyle(color: Colors.red)),
+              onTap: () => Navigator.pop(ctx, 'delete'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+
+    if (choice == 'cover') {
+      final id = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFFFFF8F8),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (ctx) => SizedBox(
+          height: MediaQuery.of(ctx).size.height * 0.75,
+          child: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text('اختار الغلاف',
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.6,
+                  ),
+                  itemCount: CoversCatalog.covers.length,
+                  itemBuilder: (_, i) {
+                    final c = CoversCatalog.covers[i];
+                    final sel = c.id == book.coverId;
+                    return GestureDetector(
+                      onTap: () => Navigator.pop(ctx, c.id),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: sel
+                                ? const Color(0xFFC59B27)
+                                : Colors.black12,
+                            width: sel ? 3 : 1,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(c.imageAsset,
+                              fit: BoxFit.cover, cacheWidth: 240),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (id == null) return;
+      setState(() => book.coverId = id);
+      await StorageService.saveDiaries(_diaries);
+    } else if (choice == 'rename') {
+      final ctrl = TextEditingController(text: book.title);
+      final name = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('اسم الدفتر'),
+          content: TextField(controller: ctrl, autofocus: true),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('إلغاء')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                child: const Text('حفظ')),
+          ],
+        ),
+      );
+      if (name == null || name.isEmpty) return;
+      setState(() => book.title = name);
+      await StorageService.saveDiaries(_diaries);
+    } else if (choice == 'delete') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('حذف الدفتر؟'),
+          content: const Text('هل تريد حذف هذا الدفتر بكل صفحاته؟'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('حذف', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      setState(() => _diaries.removeWhere((b) => b.id == book.id));
+      await StorageService.saveDiaries(_diaries);
+    }
+  }
+
   Future<void> _openBook(DiaryBook book) async {
     final DiaryBook? updated = await Navigator.push(
       context,
@@ -214,31 +359,7 @@ class _DiariesShelfScreenState extends State<DiariesShelfScreen> {
           final cover = CoversCatalog.getById(book.coverId);
           return GestureDetector(
             onTap: () => _openBook(book),
-            onLongPress: () {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: const Text('حذف الدفتر؟'),
-                  content: const Text('هل تريد حذف هذا الدفتر بكل صفحاته؟'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('إلغاء'),
-                    ),
-                    TextButton(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        setState(() =>
-                            _diaries.removeWhere((b) => b.id == book.id));
-                        await StorageService.saveDiaries(_diaries);
-                      },
-                      child:
-                          const Text('حذف', style: TextStyle(color: Colors.red)),
-                    ),
-                  ],
-                ),
-              );
-            },
+            onLongPress: () => _bookOptions(book),
             child: CoverArt(
               cover: cover,
               title: book.title,
