@@ -271,7 +271,8 @@ class CoverArt extends StatelessWidget {
               ),
             ),
             if (title.isNotEmpty)
-              Center(
+              Align(
+                alignment: cover.titleAlignment,
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 14),
                   padding:
