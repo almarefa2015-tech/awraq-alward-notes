@@ -145,3 +145,24 @@ if os.path.exists(kts):
         with open(kts, "w", encoding="utf-8") as f:
             f.write(g)
 print("proguard rules added")
+
+# App icon (أيقونة الدفتر الوردي): legacy PNGs + adaptive icon for Android 8+.
+import shutil
+res = "android/app/src/main/res"
+for d in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+    os.makedirs(f"{res}/mipmap-{d}", exist_ok=True)
+    shutil.copy(f"tool/launcher/ic_launcher_{d}.png", f"{res}/mipmap-{d}/ic_launcher.png")
+os.makedirs(f"{res}/drawable-nodpi", exist_ok=True)
+shutil.copy("tool/launcher/ic_launcher_foreground.png", f"{res}/drawable-nodpi/ic_launcher_foreground.png")
+os.makedirs(f"{res}/mipmap-anydpi-v26", exist_ok=True)
+with open(f"{res}/mipmap-anydpi-v26/ic_launcher.xml", "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <background android:drawable="@color/ic_launcher_background"/>\n'
+            '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n'
+            '</adaptive-icon>\n')
+os.makedirs(f"{res}/values", exist_ok=True)
+with open(f"{res}/values/ic_launcher_background.xml", "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            '    <color name="ic_launcher_background">#FDEFEE</color>\n</resources>\n')
+print("launcher icon set")
