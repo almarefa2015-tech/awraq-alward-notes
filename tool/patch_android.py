@@ -40,7 +40,7 @@ if "ScheduledNotificationReceiver" not in txt:
     txt = txt.replace("</application>", receivers + "    </application>", 1)
 
 import re as _re
-txt = _re.sub(r'android:label="[^"]*"', 'android:label="أوراق الورد"', txt, count=1)
+txt = _re.sub(r'android:label="[^"]*"', 'android:label="أوراق الورد نوت"', txt, count=1)
 with open(manifest, "w", encoding="utf-8") as f:
     f.write(txt)
 
