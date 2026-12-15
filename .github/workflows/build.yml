@@ -56,8 +56,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          flutter build apk --release
-          flutter build appbundle --release
+          for i in 1 2 3; do
+            flutter build apk --release && break
+            if [ $i = 3 ]; then exit 1; fi
+            echo "Build failed (maybe Maven rate limit), retrying in 90s..."; sleep 90
+          done
+          for i in 1 2 3; do
+            flutter build appbundle --release && break
+            if [ $i = 3 ]; then exit 1; fi
+            sleep 60
+          done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

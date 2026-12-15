@@ -5,6 +5,7 @@ import '../models/note_model.dart';
 import '../data/covers_catalog.dart';
 import '../data/papers_catalog.dart';
 import '../widgets/paper_background.dart';
+import '../widgets/glossy_toolbar.dart';
 
 class DiaryBookScreen extends StatefulWidget {
   final DiaryBook book;
@@ -303,85 +304,56 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
             ),
 
             // الشريط السفلي
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFAF4),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0xFFEAD7C5)),
+            if (_currentIndex == 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 18),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFC59B27),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  onPressed: () {
+                    _pageController.animateToPage(
+                      1,
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeInOutCubic,
+                    );
+                  },
+                  icon: const Icon(Icons.auto_stories),
+                  label: const Text('افتح الدفتر (أو اسحب بصباعك)'),
+                ),
+              )
+            else
+              GlossyToolbar(
+                onPaper: _openPaperPicker,
+                onStickers: _openStickerPicker,
+                onColors: () {
+                  final page = _activePage;
+                  if (page == null) return;
+                  showRoseColorPicker(
+                    context,
+                    current: page.textColorValue,
+                    onPick: (v) => setState(() => page.textColorValue = v),
+                  );
+                },
+                onFont: () {
+                  final page = _activePage;
+                  if (page == null) return;
+                  showFontSheet(
+                    context,
+                    fontSize: page.fontSize,
+                    showLines: page.showLines,
+                    onSize: (v) => setState(() => page.fontSize = v),
+                    onLines: (v) => setState(() => page.showLines = v),
+                  );
+                },
+                onSave: _saveAndExit,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  if (_currentIndex == 0)
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFC59B27),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      onPressed: () {
-                        _pageController.animateToPage(
-                          1,
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeInOutCubic,
-                        );
-                      },
-                      icon: const Icon(Icons.auto_stories),
-                      label: const Text('افتح الدفتر (أو اسحب بصباعك)'),
-                    )
-                  else ...[
-                    _BookToolBtn(
-                      icon: Icons.add_box_outlined,
-                      label: 'صفحة +',
-                      onTap: _addNewPage,
-                    ),
-                    _BookToolBtn(
-                      icon: Icons.palette_outlined,
-                      label: 'الورق',
-                      onTap: _openPaperPicker,
-                    ),
-                    _BookToolBtn(
-                      icon: Icons.emoji_emotions_outlined,
-                      label: 'ملصقات',
-                      onTap: _openStickerPicker,
-                    ),
-                    // الزرار الذهبي بالقلم للحفظ
-                    GestureDetector(
-                      onTap: _saveAndExit,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFFF3D58D),
-                              Color(0xFFC59B27),
-                              Color(0xFF9C7614)
-                            ],
-                          ),
-                        ),
-                        child: const Row(
-                          children: [
-                            Icon(Icons.edit_rounded,
-                                color: Colors.white, size: 19),
-                            SizedBox(width: 5),
-                            Text('حفظ',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
           ],
         ),
       ),

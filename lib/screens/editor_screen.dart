@@ -5,6 +5,7 @@ import '../models/note_model.dart';
 import '../data/papers_catalog.dart';
 import '../services/notification_service.dart';
 import '../widgets/paper_background.dart';
+import '../widgets/glossy_toolbar.dart';
 
 class EditorScreen extends StatefulWidget {
   final NoteModel note;
@@ -316,7 +317,7 @@ class _EditorScreenState extends State<EditorScreen> {
     final paper = PapersCatalog.getById(_paperId);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6ECE2),
+      backgroundColor: const Color(0xFFF8E6E8),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -469,86 +470,22 @@ class _EditorScreenState extends State<EditorScreen> {
           ),
 
           // الشريط السفلي + الزرار الذهبي بالقلم (حفظ)
-          Container(
-            margin: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFAF4),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: const Color(0xFFEAD7C5)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.brown.withOpacity(0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+          GlossyToolbar(
+            onPaper: _openPaperPicker,
+            onStickers: _openStickerPicker,
+            onColors: () => showRoseColorPicker(
+              context,
+              current: _textColorValue,
+              onPick: (v) => setState(() => _textColorValue = v),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _ToolButton(
-                  icon: Icons.auto_stories_outlined,
-                  label: 'الورق',
-                  onTap: _openPaperPicker,
-                ),
-                _ToolButton(
-                  icon: Icons.alarm_add_rounded,
-                  label: 'منبّه',
-                  onTap: _pickReminderDateTime,
-                ),
-                _ToolButton(
-                  icon: Icons.emoji_emotions_outlined,
-                  label: 'ملصقات',
-                  onTap: _openStickerPicker,
-                ),
-                _ToolButton(
-                  icon: Icons.text_fields_rounded,
-                  label: 'الخط',
-                  onTap: _openFontPicker,
-                ),
-                // الزرار الذهبي بالقلم للحفظ
-                GestureDetector(
-                  onTap: _saveAndExit,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFF3D58D),
-                          Color(0xFFC59B27),
-                          Color(0xFF9C7614)
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFC59B27).withOpacity(0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.edit_rounded, color: Colors.white, size: 19),
-                        SizedBox(width: 5),
-                        Text(
-                          'حفظ',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+            onFont: () => showFontSheet(
+              context,
+              fontSize: _fontSize,
+              showLines: _showLines,
+              onSize: (v) => setState(() => _fontSize = v),
+              onLines: (v) => setState(() => _showLines = v),
             ),
+            onSave: _saveAndExit,
           ),
         ],
       ),
