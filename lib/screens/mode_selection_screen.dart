@@ -135,10 +135,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                       child: _ModeCard(
                         title: 'ملاحظات ومنبّه',
                         subtitle:
-                            'مهامك اليومية، تنبيهات بالوقت، وتثبيت الملاحظة أعلى شاشة الموبايل',
+                            'ملاحظات بمنبّه وتثبيت أعلى شاشة الموبايل',
                         badgeText: _remindersCount > 0
-                            ? '⏰ $_remindersCount تنبيه قادم • $_notesCount ملاحظة'
-                            : '📌 $_notesCount ملاحظة محفوظة',
+                            ? '⏰ $_remindersCount تنبيه • $_notesCount ملاحظة'
+                            : '📌 $_notesCount ملاحظة',
                         emoji: 'assets/images/home/notes_bunny.png',
                         gradientColors: const [
                           Color(0xFFFFF3E4),
@@ -161,7 +161,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     Expanded(
                       child: _ModeCard(
                         title: 'مهامي',
-                        subtitle: 'قايمة مهام بعلامة ✓ ومنبّه لكل مهمة، مرة واحدة أو كل يوم',
+                        subtitle: 'مهام بعلامة ✓ ومنبّه مرة واحدة أو كل يوم',
                         badgeText: '✅ $_openTasks مهمة باقية',
                         emoji: 'assets/images/home/tasks_bear.png',
                         gradientColors: const [
@@ -184,9 +184,9 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     // الخيار الثاني: مذكرات (كتب بأغلفة وتقليب صفحات بصباعك)
                     Expanded(
                       child: _ModeCard(
-                        title: 'مذكراتي (دفاتر بأغلفة)',
+                        title: 'مذكراتي',
                         subtitle:
-                            'كتب فينتاج بأغلفة فخمة.. افتح الدفتر وقلّب صفحاته بصباعك',
+                            'دفاتر بأغلفة فينتاج فخمة.. قلّب صفحاتها بصباعك',
                         badgeText: '📖 $_diariesCount دفتر مذكرات',
                         emoji: 'assets/images/home/diary_kitten.png',
                         gradientColors: const [
@@ -266,8 +266,8 @@ class _ModeCard extends StatelessWidget {
           children: [
             // رسمة القسم
             Container(
-              width: 120,
-              margin: const EdgeInsetsDirectional.only(start: 6),
+              width: 104,
+              margin: const EdgeInsetsDirectional.only(start: 4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
@@ -287,15 +287,18 @@ class _ModeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
                       title,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF4E342E),
                       ),
+                    ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -318,6 +321,8 @@ class _ModeCard extends StatelessWidget {
                       ),
                       child: Text(
                         badgeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
