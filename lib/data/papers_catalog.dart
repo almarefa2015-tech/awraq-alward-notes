@@ -163,6 +163,24 @@ class PapersCatalog {
       lineColor: Color(0xFFDDD4CC),
       imageAsset: 'assets/images/papers/anime_panda.jpg',
     ),
+    PaperTheme(
+      id: 'anime_bunny_white',
+      name: 'أرنوبة بيضا بارزة',
+      type: PaperStyleType.animals,
+      baseColor: Color(0xFFEFDDD6),
+      accentColor: Color(0xFFD98FA6),
+      lineColor: Color(0xFFDDD4CC),
+      imageAsset: 'assets/images/papers/anime_bunny_white.jpg',
+    ),
+    PaperTheme(
+      id: 'anime_bear_white',
+      name: 'دبدوب أبيض بارز',
+      type: PaperStyleType.animals,
+      baseColor: Color(0xFFE0EBDD),
+      accentColor: Color(0xFF8FB58A),
+      lineColor: Color(0xFFDDD4CC),
+      imageAsset: 'assets/images/papers/anime_bear_white.jpg',
+    ),
   ];
 
   static PaperTheme getById(String id) {
