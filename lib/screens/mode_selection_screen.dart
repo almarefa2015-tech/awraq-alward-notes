@@ -4,6 +4,7 @@ import '../services/storage_service.dart';
 import '../services/app_extras.dart';
 import 'notes_screen.dart';
 import 'diaries_shelf_screen.dart';
+import 'tasks_screen.dart';
 
 class ModeSelectionScreen extends StatefulWidget {
   const ModeSelectionScreen({super.key});
@@ -16,6 +17,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   int _notesCount = 0;
   int _remindersCount = 0;
   int _diariesCount = 0;
+  int _openTasks = 0;
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
 
@@ -44,6 +46,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   Future<void> _refreshStats() async {
     final notes = await StorageService.loadNotes();
     final diaries = await StorageService.loadDiaries();
+    final tasks = await StorageService.loadTasks();
     final now = DateTime.now();
     final activeReminders = notes
         .where((n) => n.reminderTime != null && n.reminderTime!.isAfter(now))
@@ -53,6 +56,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         _notesCount = notes.length;
         _remindersCount = activeReminders;
         _diariesCount = diaries.length;
+        _openTasks = tasks.where((x) => !x.isDoneNow).length;
       });
     }
   }
@@ -133,7 +137,31 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
+                    // الخيار الجديد: قايمة المهام بالمنبه
+                    Expanded(
+                      child: _ModeCard(
+                        title: 'مهامي',
+                        subtitle: 'قايمة مهام بعلامة ✓ ومنبّه لكل مهمة، مرة واحدة أو كل يوم',
+                        badgeText: '✅ $_openTasks مهمة باقية',
+                        emoji: '✅',
+                        gradientColors: const [
+                          Color(0xFFEFF6EA),
+                          Color(0xFFDCEBD2),
+                        ],
+                        accentColor: const Color(0xFF6E9B5A),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TasksScreen(),
+                            ),
+                          );
+                          _afterReturn();
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     // الخيار الثاني: مذكرات (كتب بأغلفة وتقليب صفحات بصباعك)
                     Expanded(
                       child: _ModeCard(
@@ -158,7 +186,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
@@ -202,7 +230,7 @@ class _ModeCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: gradientColors,
@@ -227,12 +255,12 @@ class _ModeCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.85),
                     shape: BoxShape.circle,
                   ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 30)),
+                  child: Text(emoji, style: const TextStyle(fontSize: 24)),
                 ),
                 Container(
                   padding:
@@ -258,16 +286,18 @@ class _ModeCard extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF4E342E),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
                   subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     color: Color(0xFF6D4C41),
                     height: 1.45,
                   ),

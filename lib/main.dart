@@ -6,10 +6,17 @@ import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'screens/mode_selection_screen.dart';
 import 'screens/editor_screen.dart';
+import 'screens/tasks_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> _openNoteById(String noteId) async {
+  if (noteId.startsWith('task:')) {
+    navigatorKey.currentState?.push(
+      MaterialPageRoute(builder: (_) => const TasksScreen()),
+    );
+    return;
+  }
   final note = await StorageService.findNoteById(noteId);
   if (note == null) return;
   final updated = await navigatorKey.currentState?.push(

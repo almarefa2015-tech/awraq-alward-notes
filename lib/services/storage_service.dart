@@ -2,10 +2,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/note_model.dart';
 import '../models/diary_model.dart';
+import '../models/task_model.dart';
 
 class StorageService {
   static const String _notesKey = 'awraq_notes_v2';
   static const String _diariesKey = 'awraq_diaries_v2';
+  static const String _tasksKey = 'awraq_tasks_v1';
+
+  static Future<List<TaskModel>> loadTasks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_tasksKey) ?? [];
+    return list.map((e) => TaskModel.fromJson(e)).toList();
+  }
+
+  static Future<void> saveTasks(List<TaskModel> tasks) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_tasksKey, tasks.map((t) => t.toJson()).toList());
+  }
 
   static Future<List<NoteModel>> loadNotes() async {
     final prefs = await SharedPreferences.getInstance();

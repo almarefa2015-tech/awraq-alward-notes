@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/note_model.dart';
+import '../models/task_model.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
@@ -13,6 +14,7 @@ class NotificationService {
   static Future<void> init({void Function(String noteId)? onTap}) async {
     onNotificationTap = onTap;
     tz.initializeTimeZones();
+    _setLocalTimeZone();
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
@@ -30,6 +32,82 @@ class NotificationService {
         AndroidFlutterLocalNotificationsPlugin>();
     await androidImpl?.requestNotificationsPermission();
     await androidImpl?.requestExactAlarmsPermission();
+  }
+
+  /// نخلي التوقيت المحلي زي توقيت الموبايل عشان المنبّه اليومي يرن في ميعاده.
+  static void _setLocalTimeZone() {
+    try {
+      final offset = DateTime.now().timeZoneOffset;
+      final nowUtc = DateTime.now().toUtc();
+      const preferred = [
+        'Asia/Riyadh', 'Africa/Cairo', 'Asia/Dubai', 'Asia/Kuwait',
+        'Asia/Qatar', 'Asia/Bahrain', 'Asia/Amman', 'Asia/Baghdad',
+      ];
+      for (final name in preferred) {
+        final loc = tz.getLocation(name);
+        if (tz.TZDateTime.from(nowUtc, loc).timeZoneOffset == offset) {
+          tz.setLocalLocation(loc);
+          return;
+        }
+      }
+      for (final loc in tz.timeZoneDatabase.locations.values) {
+        if (tz.TZDateTime.from(nowUtc, loc).timeZoneOffset == offset) {
+          tz.setLocalLocation(loc);
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  static int _idFromTask(String taskId) =>
+      taskId.hashCode.abs() % 100000 + 400000;
+
+  /// منبّه المهمة: مرة واحدة في ميعادها، أو كل يوم في نفس الساعة.
+  static Future<void> scheduleTaskAlarm(TaskModel task) async {
+    await cancelTaskAlarm(task.id);
+    final r = task.reminderTime;
+    if (r == null) return;
+
+    tz.TZDateTime when;
+    if (task.repeatDaily) {
+      final now = tz.TZDateTime.now(tz.local);
+      when = tz.TZDateTime(tz.local, now.year, now.month, now.day, r.hour, r.minute);
+      if (!when.isAfter(now)) when = when.add(const Duration(days: 1));
+    } else {
+      if (r.isBefore(DateTime.now())) return;
+      when = tz.TZDateTime.from(r, tz.local);
+    }
+
+    const androidDetails = AndroidNotificationDetails(
+      'awraq_task_alarm_channel',
+      'منبه المهام',
+      channelDescription: 'تنبيهات قايمة المهام',
+      importance: Importance.max,
+      priority: Priority.max,
+      playSound: true,
+      enableVibration: true,
+      fullScreenIntent: true,
+      category: AndroidNotificationCategory.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+    );
+
+    await _plugin.zonedSchedule(
+      _idFromTask(task.id),
+      '✅ مهمة: ${task.title}',
+      task.repeatDaily ? 'مهمة يومية - اضغط لفتح مهامك' : 'اضغط لفتح مهامك',
+      when,
+      const NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents:
+          task.repeatDaily ? DateTimeComponents.time : null,
+      payload: 'task:${task.id}',
+    );
+  }
+
+  static Future<void> cancelTaskAlarm(String taskId) async {
+    await _plugin.cancel(_idFromTask(taskId));
   }
 
   static Future<String?> getLaunchNoteId() async {
