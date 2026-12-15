@@ -426,7 +426,7 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
                     controller: _contentCtrls[page.id]!,
                     fontSize: page.fontSize,
                     textColor: Color(page.textColorValue),
-                    lineColor: paper.accentColor.withOpacity(0.35),
+                    lineColor: paper.accentColor.withOpacity(0.6),
                     showLines: page.showLines,
                     hintText: 'اكتب ذكرياتك في هذه الصفحة...',
                   ),

@@ -443,7 +443,7 @@ class _EditorScreenState extends State<EditorScreen> {
                               controller: _contentController,
                               fontSize: _fontSize,
                               textColor: Color(_textColorValue),
-                              lineColor: paper.accentColor.withOpacity(0.35),
+                              lineColor: paper.accentColor.withOpacity(0.6),
                               showLines: _showLines,
                               hintText: 'اكتب ملاحظتك هنا...',
                             ),

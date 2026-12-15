@@ -151,7 +151,7 @@ class _LinesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.5;
     // السطر بيترسم تحت الحروف مباشرة (قرب أسفل كل سطر)
     final first = lineHeight * 0.86 - (scrollOffset % lineHeight);
     for (double y = first; y < size.height; y += lineHeight) {
