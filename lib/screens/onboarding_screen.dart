@@ -189,12 +189,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('تخطي',
-                        style: TextStyle(
-                            color: Color(0xFF9C7B63),
-                            fontWeight: FontWeight.bold)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.85),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('تخطي',
+                          style: TextStyle(
+                              color: Color(0xFF7A5638),
+                              fontWeight: FontWeight.bold)),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -281,29 +289,43 @@ class _StepView extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 4),
-          Container(
-            width: 210,
-            height: 210,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: step.tint,
-              boxShadow: [
-                BoxShadow(
-                  color: step.tint.withOpacity(0.9),
-                  blurRadius: 30,
-                  spreadRadius: 8,
-                ),
-              ],
+          if (isPaper)
+            Container(
+              height: 230,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.brown.withOpacity(0.2),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(step.image,
+                    fit: BoxFit.contain, cacheWidth: 400),
+              ),
+            )
+          else
+            Container(
+              width: 210,
+              height: 210,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: step.tint,
+                boxShadow: [
+                  BoxShadow(
+                    color: step.tint.withOpacity(0.9),
+                    blurRadius: 30,
+                    spreadRadius: 8,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(14),
+              child: Image.asset(step.image, fit: BoxFit.contain),
             ),
-            padding: EdgeInsets.all(isPaper ? 26 : 14),
-            child: isPaper
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(step.image,
-                        fit: BoxFit.cover, cacheWidth: 400),
-                  )
-                : Image.asset(step.image, fit: BoxFit.contain),
-          ),
           if (step.extra != null) ...[
             const SizedBox(height: 18),
             step.extra!,
