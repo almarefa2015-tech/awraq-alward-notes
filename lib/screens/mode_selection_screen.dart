@@ -78,7 +78,14 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF6F0),
-      body: SafeArea(
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/home/home_bg.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: SafeArea(
         child: Column(
           children: [
             Align(
@@ -89,23 +96,35 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 onPressed: AppExtras.contactSupport,
               ),
             ),
-            const Text(
-              'أوراق الورد',
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF7A5638),
+            ShaderMask(
+              shaderCallback: (r) => const LinearGradient(
+                colors: [Color(0xFFE2B85C), Color(0xFFB8860B), Color(0xFF8C6410)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ).createShader(r),
+              child: const Text(
+                'أوراق الورد',
+                style: TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(color: Color(0x55FFFFFF), offset: Offset(0, -1)),
+                    Shadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3)),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             const Text(
               'اختر القسم الذي تريد فتحه الآن',
               style: TextStyle(
                 fontSize: 15,
                 color: Color(0xFF9C7B63),
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 18),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -120,7 +139,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                         badgeText: _remindersCount > 0
                             ? '⏰ $_remindersCount تنبيه قادم • $_notesCount ملاحظة'
                             : '📌 $_notesCount ملاحظة محفوظة',
-                        emoji: '⏰',
+                        emoji: 'assets/images/home/notes_bunny.png',
                         gradientColors: const [
                           Color(0xFFFFF3E4),
                           Color(0xFFF6DEC4),
@@ -144,7 +163,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                         title: 'مهامي',
                         subtitle: 'قايمة مهام بعلامة ✓ ومنبّه لكل مهمة، مرة واحدة أو كل يوم',
                         badgeText: '✅ $_openTasks مهمة باقية',
-                        emoji: '✅',
+                        emoji: 'assets/images/home/tasks_bear.png',
                         gradientColors: const [
                           Color(0xFFEFF6EA),
                           Color(0xFFDCEBD2),
@@ -169,7 +188,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                         subtitle:
                             'كتب فينتاج بأغلفة فخمة.. افتح الدفتر وقلّب صفحاته بصباعك',
                         badgeText: '📖 $_diariesCount دفتر مذكرات',
-                        emoji: '🌹',
+                        emoji: 'assets/images/home/diary_kitten.png',
                         gradientColors: const [
                           Color(0xFFFBE9EE),
                           Color(0xFFEFD2DB),
@@ -201,6 +220,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -230,79 +250,84 @@ class _ModeCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: gradientColors,
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
+          color: Colors.white.withOpacity(0.78),
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: accentColor.withOpacity(0.45), width: 1.8),
+          border: Border.all(color: accentColor.withOpacity(0.55), width: 1.6),
           boxShadow: [
             BoxShadow(
               color: accentColor.withOpacity(0.18),
               blurRadius: 16,
-              offset: const Offset(0, 8),
+              offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 24)),
+            // رسمة القسم
+            Container(
+              width: 120,
+              margin: const EdgeInsetsDirectional.only(start: 6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    gradientColors.last.withOpacity(0.9),
+                    gradientColors.first.withOpacity(0.0),
+                  ],
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    badgeText,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: accentColor,
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              padding: const EdgeInsets.all(6),
+              child: Image.asset(emoji, fit: BoxFit.contain),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF4E342E),
-                  ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF4E342E),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF6D4C41),
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: gradientColors.last.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        badgeText,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: accentColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF6D4C41),
-                    height: 1.45,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
