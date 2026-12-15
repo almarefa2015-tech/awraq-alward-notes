@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../models/diary_model.dart';
+import '../services/interstitial_service.dart';
 import '../models/note_model.dart';
 import '../data/covers_catalog.dart';
 import '../data/papers_catalog.dart';
@@ -215,6 +216,7 @@ class _DiaryBookScreenState extends State<DiaryBookScreen> {
 
   void _saveAndExit() {
     _syncControllersToModel();
+    InterstitialService.onSaved();
     Navigator.pop(context, _book);
   }
 

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/note_model.dart';
 import '../data/papers_catalog.dart';
 import '../services/notification_service.dart';
+import '../services/interstitial_service.dart';
 import '../widgets/paper_background.dart';
 import '../widgets/glossy_toolbar.dart';
 import '../widgets/voice_tools.dart';
@@ -119,6 +120,7 @@ class _EditorScreenState extends State<EditorScreen> {
       await NotificationService.unpinNoteFromTopBar(updated.id);
     }
 
+    InterstitialService.onSaved();
     if (mounted) Navigator.pop(context, updated);
   }
 

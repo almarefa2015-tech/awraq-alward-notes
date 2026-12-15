@@ -1,3 +1,4 @@
+import 'services/interstitial_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,6 +40,7 @@ void main() async {
   await MobileAds.instance.updateRequestConfiguration(
     RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
   );
+  InterstitialService.preload();
   await NotificationService.init(onTap: _openNoteById);
   final launchNoteId = await NotificationService.getLaunchNoteId();
   runApp(AwraqAlwardApp(initialNoteId: launchNoteId));
