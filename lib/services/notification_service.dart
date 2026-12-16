@@ -34,6 +34,20 @@ class NotificationService {
     await androidImpl?.requestExactAlarmsPermission();
   }
 
+  /// منبه دقيق لو المستخدم سمح بالمنبهات الدقيقة، وإلا منبه عادي.
+  static Future<AndroidScheduleMode> _scheduleMode() async {
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final ok = await androidImpl?.canScheduleExactNotifications() ?? true;
+      return ok
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+    } catch (_) {
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
+  }
+
   /// نخلي التوقيت المحلي زي توقيت الموبايل عشان المنبّه اليومي يرن في ميعاده.
   static void _setLocalTimeZone() {
     try {
@@ -86,7 +100,6 @@ class NotificationService {
       priority: Priority.max,
       playSound: true,
       enableVibration: true,
-      fullScreenIntent: true,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     );
@@ -97,7 +110,7 @@ class NotificationService {
       task.repeatDaily ? 'مهمة يومية - اضغط لفتح مهامك' : 'اضغط لفتح مهامك',
       when,
       const NotificationDetails(android: androidDetails),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: await _scheduleMode(),
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents:
@@ -139,7 +152,6 @@ class NotificationService {
       priority: Priority.max,
       playSound: true,
       enableVibration: true,
-      fullScreenIntent: true,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     );
@@ -150,7 +162,7 @@ class NotificationService {
       note.content.isEmpty ? 'اضغط لفتح الملاحظة' : note.content,
       tzTime,
       const NotificationDetails(android: androidDetails),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: await _scheduleMode(),
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
       payload: note.id,
