@@ -116,7 +116,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 end: Alignment.bottomCenter,
               ).createShader(r),
               child: const Text(
-                'أوراق الورد',
+                'Floral Note',
                 style: TextStyle(
                   fontSize: 38,
                   fontWeight: FontWeight.w900,

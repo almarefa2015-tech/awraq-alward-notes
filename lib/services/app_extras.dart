@@ -84,7 +84,7 @@ class AppExtras {
     final uri = Uri(
       scheme: 'mailto',
       path: supportEmail,
-      query: 'subject=${Uri.encodeComponent('دعم تطبيق أوراق الورد')}',
+      query: 'subject=${Uri.encodeComponent('دعم تطبيق Floral Note')}',
     );
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

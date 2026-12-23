@@ -56,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final List<_Step> _steps = [
     const _Step(
       image: 'assets/images/home/notes_bunny.png',
-      title: 'أهلاً بيك في أوراق الورد 🌸',
+      title: 'أهلاً بيك في Floral Note 🌸',
       points: [
         'ملاحظاتك ومهامك ومذكراتك في مكان واحد',
         'على ورق مرسوم بالورد والحيوانات الكيوت',

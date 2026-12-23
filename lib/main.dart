@@ -69,7 +69,7 @@ class _AwraqAlwardAppState extends State<AwraqAlwardApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'أوراق الورد',
+      title: 'Floral Note',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar', 'EG'),
       supportedLocales: const [Locale('ar', 'EG')],
