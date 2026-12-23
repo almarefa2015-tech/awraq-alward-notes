@@ -149,7 +149,7 @@ if os.path.exists(kts):
             f.write(g)
 print("proguard rules added")
 
-# App icon (أيقونة الدفتر الوردي): legacy PNGs + adaptive icon for Android 8+.
+# App icon (Floral Note bunny): legacy PNGs + adaptive icon for Android 8+.
 import shutil
 res = "android/app/src/main/res"
 for d in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
@@ -167,7 +167,7 @@ with open(f"{res}/mipmap-anydpi-v26/ic_launcher.xml", "w", encoding="utf-8") as 
 os.makedirs(f"{res}/values", exist_ok=True)
 with open(f"{res}/values/ic_launcher_background.xml", "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-            '    <color name="ic_launcher_background">#FDEFEE</color>\n</resources>\n')
+            '    <color name="ic_launcher_background">#EFD2CD</color>\n</resources>\n')
 print("launcher icon set")
 
 # record / speech_to_text need minSdk 23+
